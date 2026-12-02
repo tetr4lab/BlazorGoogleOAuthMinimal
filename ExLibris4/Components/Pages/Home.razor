@@ -2,9 +2,15 @@
 
 <PageTitle>Home</PageTitle>
 
-<h1>Hello, @(identity?.Name ?? "World")</h1>
+<h1>Hello, @(userName ?? "World")</h1>
 <p>Welcome to your new app.</p>
-<DumpIdentity />
+<p>
+    @if (user is not null) {
+        <img src="@imageUrl" alt="Avatar" wdth="64" height="64" />@($" {userName} <{emailAddress}>")
+    } else {
+        <span>no identity</span>
+    }
+</p>
 <AuthorizeView Policy="Admin">
     <Authorized><p>あなたは、管理者です。</p></Authorized>
     <NotAuthorized><p>あなたは、一般ユーザです。</p></NotAuthorized>
@@ -12,6 +18,14 @@
 
 @code {
     [CascadingParameter] protected Task<AuthenticationState> authState { get; set; } = null!;
-    private System.Security.Claims.ClaimsIdentity? identity = null;
-    protected override async Task OnInitializedAsync () => identity = (authState != null) ? (await authState).User?.Identity as System.Security.Claims.ClaimsIdentity : null;
+    private System.Security.Claims.ClaimsPrincipal? user = null;
+    private string? userName;
+    private string? emailAddress;
+    private string? imageUrl;
+    protected override async Task OnInitializedAsync () {
+        user = authState != null ? (await authState).User : null;
+        userName = user?.FindFirst ("urn:google:name")?.Value;
+        emailAddress = user?.FindFirst ("urn:google:email")?.Value;
+        imageUrl = user?.FindFirst ("urn:google:picture")?.Value;
+    }
 }

@@ -1,6 +1,7 @@
 using ExLibris4.Client.Pages;
 using ExLibris4.Components;
 using ExLibris4.Services;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Google;
 using System.Security.Claims;
@@ -24,6 +25,9 @@ builder.Services.AddAuthentication (options => {
     .AddGoogle (options => {
         options.ClientId = builder.Configuration ["Authentication:Google:ClientId"]!;
         options.ClientSecret = builder.Configuration ["Authentication:Google:ClientSecret"]!;
+        options.ClaimActions.MapJsonKey ("urn:google:name", "name");
+        options.ClaimActions.MapJsonKey ("urn:google:email", "email");
+        options.ClaimActions.MapJsonKey ("urn:google:picture", "picture");
     });
 
 // メールアドレスを保持するクレームを要求する認可用のポリシーを構成
